@@ -18,7 +18,7 @@ Degree: B.S. Computer Science
 Minor: Business Information Systems
 Focus: Cybersecurity
 Expected Graduation: June 2027
-GPA: 3.45
+GPA: 3.49
 Coursework: Data Structures, Algorithms, Operating Systems, Databases, Computer Architecture, Computer Networks, System Administration, Project Management, Parallel Programming, Web Development, Usability Engineering, Database Management, Software Engineering, Network Security, Digital Forensics
 
 === CERTIFICATIONS ===

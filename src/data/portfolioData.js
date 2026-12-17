@@ -21,7 +21,7 @@ export const education = {
   minor: "Minor in Business Information Systems",
   focus: "Cybersecurity",
   graduation: "June 2027",
-  gpa: "3.45",
+  gpa: "3.49",
   coursework: [
     "Data Structures",
     "Algorithms",
