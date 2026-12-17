@@ -125,5 +125,5 @@ export function Markdown({ text }: { text: string }) {
   flushPara()
   flushList()
 
-  return <div className="space-y-3">{blocks}</div>
+  return <div className="space-y-3 [overflow-wrap:anywhere]">{blocks}</div>
 }

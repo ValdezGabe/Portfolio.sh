@@ -10,7 +10,7 @@
     "dev": "vite",
     "dev:api": "node scripts/copy-content.mjs && npm --prefix api run build && npm --prefix api start",
     "dev:api:lite": "node scripts/copy-content.mjs && npm --prefix api run build && node scripts/dev-api.mjs",
-    "dev:mock": "node scripts/copy-content.mjs && npm --prefix api run build && AEGIS_MOCK=true AEGIS_ENDPOINT= node scripts/dev-api.mjs",
+    "dev:mock": "node scripts/copy-content.mjs && npm --prefix api run build && MOCK_MODEL=true AZURE_OPENAI_ENDPOINT= node scripts/dev-api.mjs",
     "content": "node scripts/copy-content.mjs",
     "typecheck": "tsc --noEmit && npm --prefix api run typecheck",
     "build": "tsc --noEmit && vite build",

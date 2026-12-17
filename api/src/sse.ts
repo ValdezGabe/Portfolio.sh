@@ -1,16 +1,15 @@
 /** Events sent to the browser. Mirrors src/chat/streamClient.ts. */
 export type ClientEvent =
   | { type: 'delta'; text: string }
-  | { type: 'blocked'; stage: 'inbound' | 'model' | 'outbound' }
+  | { type: 'blocked'; stage: 'inbound' | 'model' }
   | { type: 'error'; message: string }
   | { type: 'done' }
 
-/** Events received from Aegis /v1/chat. */
-export type AegisEvent =
-  | { type: 'delta'; text: string }
-  | { type: 'blocked'; stage: 'inbound' | 'model' | 'outbound'; reason?: string }
-  | { type: 'error'; message?: string }
-  | { type: 'done'; outbound?: { pii_redacted?: string[]; possible_leak?: boolean } }
+/** One chunk of an OpenAI-format chat completion stream. */
+export interface CompletionChunk {
+  choices?: { delta?: { content?: string | null }; finish_reason?: string | null }[]
+  error?: { code?: string; message?: string }
+}
 
 const enc = new TextEncoder()
 export const encodeEvent = (e: ClientEvent) => enc.encode(`data: ${JSON.stringify(e)}\n\n`)

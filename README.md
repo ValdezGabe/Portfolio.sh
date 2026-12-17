@@ -1,15 +1,14 @@
 # terminalcv.com
 
 My portfolio is a chat. Visitors ask an AI version of me about my projects,
-experience, and certifications. Every message goes through
-[Aegis](https://github.com/ValdezGabe/aegis), the security gateway I built in
-front of Azure OpenAI.
+experience, and certifications. Replies come from a model deployed on
+Azure OpenAI (Microsoft Foundry).
 
 ```
-browser ──POST /api/chat──▶ SWA managed Function ──Entra token + /v1/chat──▶ Aegis ──▶ Azure OpenAI
-   ▲      (SSE stream)        • rate limits, validation   (Container Apps)   • inbound guard (3 layers)
-   └──────────────────────────• adds system prompt                          • outbound redaction / leak check
-                               • hides secrets & internal reasons
+browser ──POST /api/chat──▶ SWA managed Function ──api-key + /openai/v1/chat/completions──▶ Azure OpenAI deployment
+   ▲      (SSE stream)        • rate limits, validation                                     • built-in content filters
+   └──────────────────────────• adds system prompt
+                               • hides the key & internal errors
 ```
 
 - **Front end:** Vite, React 19, TypeScript, Tailwind v4. Animated ASCII portrait drawn on a single `<canvas>`.
@@ -27,7 +26,7 @@ src/config/site.ts            ← links, suggested questions, client-side limits
 src/avatar/                   ← sampler (photo → grid), canvas engine, React wrapper
 src/chat/                     ← landing, chat view, composer, SSE client, markdown
 api/src/functions/chat.ts     ← POST /api/chat
-api/src/{aegis,limits,prompt,sse,mock}.ts
+api/src/{foundry,limits,prompt,sse,mock}.ts
 scripts/                      ← copy-content, local API shim, OG image
 staticwebapp.config.json      ← routing, security headers / CSP, Node runtime
 .github/workflows/            ← build + deploy
@@ -49,12 +48,12 @@ npm run dev:mock   # fake /api/chat on :7071
 npm run dev        # http://localhost:5173 (proxies /api → :7071)
 ```
 
-In mock mode, type `blocktest`, `leaktest`, or `errortest` to see the blocked, cut-off, and error states.
+In mock mode, type `blocktest`, `filtertest`, or `errortest` to see the prompt-filtered, reply-filtered, and error states.
 
-**Against the real Aegis gateway:**
+**Against the real Azure OpenAI deployment:**
 
 ```bash
-cp api/local.settings.example.json api/local.settings.json   # fill in values (gitignored)
+# create api/local.settings.json (gitignored) with the variables below
 npm run dev:api:lite   # lightweight host, no Core Tools needed
 # or: npm run dev:api  # real Functions host (needs Azure Functions Core Tools v4)
 npm run dev
@@ -69,59 +68,31 @@ and locally in `api/local.settings.json`. **The browser never sees any of them.*
 
 | Variable | Required | Purpose |
 |---|---|---|
-| `AEGIS_ENDPOINT` | yes | Aegis base URL, e.g. `https://aegis-gateway.<region>.azurecontainerapps.io` |
-| `AEGIS_TENANT_ID` | yes | Entra tenant ID |
-| `AEGIS_CLIENT_ID` | yes | Client ID of the **terminalcv-api** app registration (the caller) |
-| `AEGIS_CLIENT_SECRET` | yes | Client secret for that registration |
-| `AEGIS_SCOPE` | yes | `api://<aegis-app-client-id>/.default` |
+| `AZURE_OPENAI_ENDPOINT` | yes | Resource endpoint, e.g. `https://<resource>.openai.azure.com` |
+| `AZURE_OPENAI_KEY` | yes | Key 1 or Key 2 from the resource's **Keys and Endpoint** page |
+| `AZURE_OPENAI_DEPLOYMENT` | yes | Deployment name, e.g. `portfolio-chat` |
+| `AZURE_OPENAI_REASONING_EFFORT` | no | For reasoning models only, e.g. `minimal` or `low`. Leave unset otherwise |
 | `MAX_MESSAGE_CHARS` | no (1000) | Max characters per visitor message |
 | `MAX_TURNS` | no (20) | Max visitor messages per chat |
 | `RATE_LIMIT_PER_MINUTE` | no (8) | Per-IP requests per minute |
 | `RATE_LIMIT_PER_DAY` | no (60) | Per-IP requests per day (UTC) |
 | `GLOBAL_LIMIT_PER_DAY` | no (500) | All visitors combined per day. **This is the main cost cap.** |
-| `MAX_OUTPUT_TOKENS` | no (500) | Reply length cap sent to Aegis (Aegis also caps it) |
+| `MAX_OUTPUT_TOKENS` | no (500) | Reply length cap (`max_completion_tokens`; includes reasoning tokens on reasoning models) |
 | `DISABLE_HTTP_STREAM` | no | `true` = send the reply in one piece instead of streaming |
-| `AEGIS_MOCK` | dev only | `true` + no `AEGIS_ENDPOINT` = canned replies |
+| `MOCK_MODEL` | dev only | `true` + no `AZURE_OPENAI_ENDPOINT` = canned replies |
 
 If you change `MAX_MESSAGE_CHARS` or `MAX_TURNS`, update `src/config/site.ts` to match.
 
-## Aegis setup (one-time)
+## Azure OpenAI setup (one-time)
 
-This site uses Aegis's `/v1/chat` endpoint, which is on the `portfolio-chat` branch of the
-Aegis repo. That endpoint accepts a system prompt and chat history, streams SSE, and supports
-`PII_ALLOWLIST`. Merge that branch and redeploy Aegis with these settings:
+1. In the Foundry portal (ai.azure.com), create a project. This creates a Foundry / Azure OpenAI resource.
+2. **Models + endpoints → Deploy model**: pick a small chat model, deployment type **Global Standard**
+   (pay per token, no idle cost), name it `portfolio-chat`, and set a low tokens-per-minute limit.
+3. Copy the endpoint and a key into the environment variables above.
+4. Leave the default content filter on. A filtered prompt shows the visitor the "inbound" notice,
+   and a filtered reply shows the "model" notice.
 
-```bash
-# reasoningEffort: use "minimal" for gpt-5-mini or another reasoning model; "" otherwise
-az deployment group create ... \
-  --parameters piiAllowlist=gabemakanavaldez@gmail.com \
-               reasoningEffort=minimal \
-               maxOutputTokens=800
-```
-
-Without `PII_ALLOWLIST`, Aegis redacts your contact email from every reply.
-
-**Let this Function call Aegis (Entra client credentials):**
-
-1. **Aegis's app registration** (the one used by the Container App's Authentication). Go to
-   **Expose an API**, set the Application ID URI to `api://<aegis-client-id>`, and save.
-2. **New app registration** `terminalcv-api`: single tenant, no redirect URI. Under
-   **Certificates & secrets**, create a client secret and put it in `AEGIS_CLIENT_SECRET`.
-   Its client ID goes in `AEGIS_CLIENT_ID`.
-3. **Aegis Container App → Authentication → Microsoft provider → Edit:**
-   - Allowed token audiences: `api://<aegis-client-id>`
-   - Client application requirement: *Allow requests from specific client applications*, and add the `terminalcv-api` client ID
-   - Identity requirement: *Allow requests from any identity* (or list the `terminalcv-api` service principal's object ID)
-   - Unauthenticated requests: **HTTP 401**, not a redirect
-4. `AEGIS_SCOPE` = `api://<aegis-client-id>/.default`
-
-If you get 401s, decode the token at jwt.ms. The `aud` must match an allowed audience. The `iss`
-should be `https://sts.windows.net/<tenant>/` (v1). If it's a v2 issuer, set
-`accessTokenAcceptedVersion` in the Aegis app manifest to match the auth settings' issuer.
-
-**Cold starts:** Aegis runs with `minReplicas: 0`, so the first request after idle has to start
-the container and load the classifier. The Function waits 40 s (SWA's limit is 45 s). If the
-first message often fails, set `minReplicas: 1`. That costs money.
+To rotate the key, switch the app setting to Key 2, then regenerate Key 1.
 
 ## Deploy
 
@@ -162,11 +133,10 @@ If `me.jpg` is missing, a generic silhouette (`public/avatar-placeholder.svg`) i
 - **In the Function:** message length, turns per chat, per-IP per-minute and per-day limits, a
   global daily cap, request size, and a reply token cap. These are in-memory per instance:
   enough to stop casual abuse and cap spend, but not a hard guarantee.
-- **In Aegis:** prompt injection is blocked in three layers before the model is called, PII is
-  redacted, and a reply that looks like an instruction leak is cut off mid-stream.
+- **In Azure OpenAI:** the deployment's content filters block harmful prompts and replies, and its
+  tokens-per-minute limit is a hard ceiling on throughput.
 - **Recommended:** create an Azure budget with email alerts, for example $10/month with alerts at
-  50/90/100% (Cost Management → Budgets), scoped to the resource group with Azure OpenAI and
-  Content Safety. Nothing alerts you today.
+  50/90/100% (Cost Management → Budgets), scoped to the resource group with the Azure OpenAI resource. Nothing alerts you today.
 
 ## Accessibility and performance
 

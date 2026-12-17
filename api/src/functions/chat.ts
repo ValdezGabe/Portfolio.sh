@@ -1,9 +1,9 @@
 import { app, type HttpRequest, type HttpResponseInit, type InvocationContext } from '@azure/functions'
-import { callAegis, type WireMessage } from '../aegis'
+import { callModel, isPromptFiltered, type WireMessage } from '../foundry'
 import { LIMITS, checkRate, clientIp } from '../limits'
 import { mockStream } from '../mock'
 import { systemPrompt } from '../prompt'
-import { encodeEvent, readSse, type AegisEvent, type ClientEvent } from '../sse'
+import { encodeEvent, readSse, type ClientEvent, type CompletionChunk } from '../sse'
 
 // Stream responses as they arrive. If the hosting proxy buffers them, the
 // browser still receives the same events, just all at once. Set
@@ -11,7 +11,7 @@ import { encodeEvent, readSse, type AegisEvent, type ClientEvent } from '../sse'
 const STREAMING = process.env.DISABLE_HTTP_STREAM !== 'true'
 app.setup({ enableHttpStream: STREAMING })
 
-const USE_MOCK = process.env.AEGIS_MOCK === 'true' && !process.env.AEGIS_ENDPOINT
+const USE_MOCK = process.env.MOCK_MODEL === 'true' && !process.env.AZURE_OPENAI_ENDPOINT
 const UPSTREAM_TIMEOUT_MS = 40_000 // SWA managed Functions time out at 45 s
 
 const FRIENDLY_ERROR =
@@ -67,34 +67,35 @@ function validate(body: unknown): { messages: WireMessage[] } | { error: HttpRes
   return { messages: out }
 }
 
-/** Translate Aegis events to browser events, dropping internal details. */
+/** Translate OpenAI-format stream chunks to browser events, dropping internal details. */
 async function* relay(res: Response, context: InvocationContext): AsyncGenerator<ClientEvent> {
-  let finished = false
   try {
-    for await (const ev of readSse<AegisEvent>(res.body!)) {
-      if (ev.type === 'delta' && typeof ev.text === 'string') {
-        yield { type: 'delta', text: ev.text }
-      } else if (ev.type === 'blocked') {
-        context.log(`aegis blocked stage=${ev.stage} reason=${ev.reason ?? ''}`)
-        finished = true
-        yield { type: 'blocked', stage: ev.stage }
-        return
-      } else if (ev.type === 'error') {
-        context.warn(`aegis error: ${ev.message ?? ''}`)
-        finished = true
+    for await (const chunk of readSse<CompletionChunk>(res.body!)) {
+      if (chunk.error) {
+        context.warn(`model stream error: ${chunk.error.code ?? ''} ${chunk.error.message ?? ''}`)
         yield { type: 'error', message: FRIENDLY_ERROR }
         return
-      } else if (ev.type === 'done') {
-        if (ev.outbound?.pii_redacted?.length) context.log(`aegis redacted ${ev.outbound.pii_redacted.join(',')}`)
-        finished = true
+      }
+      // The first chunk may carry only prompt_filter_results and no choices.
+      const choice = chunk.choices?.[0]
+      if (!choice) continue
+      const text = choice.delta?.content
+      if (text) yield { type: 'delta', text }
+      if (choice.finish_reason === 'content_filter') {
+        context.log('model reply stopped by content filter')
+        yield { type: 'blocked', stage: 'model' }
+        return
+      }
+      if (choice.finish_reason) {
+        if (choice.finish_reason === 'length') context.log('model reply hit max_completion_tokens')
         yield { type: 'done' }
         return
       }
     }
   } catch (e) {
-    context.warn(`aegis stream failed: ${(e as Error).message}`)
+    context.warn(`model stream failed: ${(e as Error).message}`)
   }
-  if (!finished) yield { type: 'error', message: FRIENDLY_ERROR }
+  yield { type: 'error', message: FRIENDLY_ERROR }
 }
 
 function toStream(events: AsyncGenerator<ClientEvent>): ReadableStream<Uint8Array> {
@@ -159,15 +160,21 @@ export async function chat(request: HttpRequest, context: InvocationContext): Pr
 
   let res: Response
   try {
-    res = await callAegis(messages, LIMITS.maxOutputTokens, AbortSignal.timeout(UPSTREAM_TIMEOUT_MS))
+    res = await callModel(messages, LIMITS.maxOutputTokens, AbortSignal.timeout(UPSTREAM_TIMEOUT_MS))
   } catch (e) {
-    context.error(`aegis request failed: ${(e as Error).message}`)
+    context.error(`model request failed: ${(e as Error).message}`)
     return jsonError(502, 'upstream_error', FRIENDLY_ERROR)
   }
 
   if (!res.ok || !res.body) {
     const detail = await res.text().catch(() => '')
-    context.error(`aegis responded ${res.status}: ${detail.slice(0, 300)}`)
+    if (isPromptFiltered(res.status, detail)) {
+      context.log('prompt rejected by content filter')
+      return respond((async function* (): AsyncGenerator<ClientEvent> {
+        yield { type: 'blocked', stage: 'inbound' }
+      })())
+    }
+    context.error(`model responded ${res.status}: ${detail.slice(0, 300)}`)
     return jsonError(502, 'upstream_error', FRIENDLY_ERROR)
   }
 

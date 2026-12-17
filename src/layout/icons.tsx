@@ -30,3 +30,21 @@ export const StopIcon = ({ className }: P) => (
     <rect x="4" y="4" width="8" height="8" rx="1.5" />
   </svg>
 )
+
+export const MenuIcon = ({ className }: P) => (
+  <svg viewBox="0 0 16 16" aria-hidden="true" className={className} fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round">
+    <path d="M2.5 4h11M2.5 8h11M2.5 12h11" />
+  </svg>
+)
+
+export const CloseIcon = ({ className }: P) => (
+  <svg viewBox="0 0 16 16" aria-hidden="true" className={className} fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round">
+    <path d="m3.5 3.5 9 9M12.5 3.5l-9 9" />
+  </svg>
+)
+
+export const PlusIcon = ({ className }: P) => (
+  <svg viewBox="0 0 16 16" aria-hidden="true" className={className} fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round">
+    <path d="M8 3v10M3 8h10" />
+  </svg>
+)

@@ -5,12 +5,10 @@ import type { AvatarState } from '../avatar/engine'
 import type { ChatMessage, WireMessage } from '../types'
 import { streamChat } from './streamClient'
 
-const BLOCKED_TEXT: Record<'inbound' | 'model' | 'outbound', string> = {
+const BLOCKED_TEXT: Record<'inbound' | 'model', string> = {
   inbound:
-    "My security gateway flagged that message, so it never reached the model. If that was a real question, try rephrasing. I'm happy to talk about my projects, experience, or how to reach me.",
+    "The content filter flagged that message, so it never reached the model. If that was a real question, try rephrasing. I'm happy to talk about my projects, experience, or how to reach me.",
   model: "That one tripped the content filter on my end. Want to ask me something else?",
-  outbound:
-    'I started answering, but my gateway cut the reply off before it finished. Try asking a different way.',
 }
 
 let idCounter = 0
@@ -91,7 +89,7 @@ export function useChat() {
                 ? BLOCKED_TEXT[ev.stage] ?? BLOCKED_TEXT.inbound
                 : ev.message
             const tag =
-              ev.type === 'blocked' ? `aegis · ${ev.stage}` : ev.type === 'limit' ? 'limit' : 'error'
+              ev.type === 'blocked' ? `filter · ${ev.stage}` : ev.type === 'limit' ? 'limit' : 'error'
             const status = ev.type === 'blocked' ? 'blocked' : ev.type === 'limit' ? 'limited' : 'error'
             patch(botId, (m) => ({ ...m, content: '', status, notice, tag }))
             setAnnouncement(notice)

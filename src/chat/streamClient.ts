@@ -2,7 +2,7 @@ import type { WireMessage } from '../types'
 
 export type StreamEvent =
   | { type: 'delta'; text: string }
-  | { type: 'blocked'; stage: 'inbound' | 'model' | 'outbound'; message: string }
+  | { type: 'blocked'; stage: 'inbound' | 'model'; message: string }
   | { type: 'limit'; code: string; message: string }
   | { type: 'error'; message: string }
   | { type: 'done' }

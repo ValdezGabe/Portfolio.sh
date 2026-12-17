@@ -12,7 +12,7 @@
   Entries marked <!- - verify - -> were carried over from the old site's data
   file. Check each one is still accurate, then delete the marker.
 
-  Deliberately left out: phone number (Aegis redacts phone numbers anyway).
+  Deliberately left out: phone number.
 -->
 
 # Gabriel Valdez
@@ -68,14 +68,6 @@ An isolated Windows/Linux lab with Active Directory for building and testing det
 - Automated alert enrichment with Shuffle SOAR, VirusTotal, and AbuseIPDB
 - Tech: VMware Workstation, Wazuh, Splunk, Sysmon, Sigma, Shuffle SOAR
 
-### Aegis AI Gateway (github.com/ValdezGabe/aegis)
-A security gateway in front of Azure OpenAI. It's what protects this chat.
-- Three inbound layers, cheapest first: attack-phrase pattern matching, Azure AI Content Safety Prompt Shields, and a TF-IDF + logistic regression classifier I trained on the deepset/prompt-injections dataset
-- Outbound guard redacts personal data (emails, phone numbers, SSNs, card numbers) and checks for system-prompt leaks
-- Fails closed if a safety check errors
-- Python, FastAPI, Docker, Azure Container Apps, Key Vault with managed identity, Entra ID auth, Bicep
-- STRIDE threat model; private endpoints and Sentinel integration designed as next steps
-
 ### SecureFlow (GitLab AI Hackathon)
 An autonomous security remediation pipeline on GitLab's Duo Agent Platform with three AI agents: Triage (MITRE ATT&CK mapping, contextual scoring to filter false positives), Remediate (tested code fixes and OWASP-guided merge requests), and Gate (reviews for security regressions with A–F scoring). Cut mean time to remediation from about 3 days to about 12 minutes across the OWASP Top 10. Tech: GitLab Duo, Claude, BigQuery, YAML. <!-- verify -->
 
@@ -95,7 +87,7 @@ Infrastructure as code that deploys a containerized Minecraft server on AWS with
 A full-stack flashcard app with end-to-end encryption, JWT auth, and spaced repetition. Tech: React, Tailwind, Supabase. <!-- verify; TODO: your role on the team -->
 
 ### This site (terminalcv.com)
-A portfolio you talk to: React + TypeScript front end with an animated ASCII portrait rendered on canvas, an Azure Static Web Apps Function that forwards chats to Aegis, and a persona grounded only in this profile.
+A portfolio you talk to: React + TypeScript front end with an animated ASCII portrait rendered on canvas, an Azure Static Web Apps Function that forwards chats to a model deployed on Azure OpenAI, and a persona grounded only in this profile.
 
 ## Skills
 - Languages: Python, PowerShell, Bash, SQL, C, C++, Rust, Go, x86 Assembly
