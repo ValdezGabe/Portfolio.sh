@@ -28,7 +28,7 @@ src/chat/                     ← landing, chat view, composer, SSE client, mark
 api/src/functions/chat.ts     ← POST /api/chat
 api/src/{foundry,limits,prompt,sse,mock}.ts
 scripts/                      ← copy-content, local API shim, OG image
-staticwebapp.config.json      ← routing, security headers / CSP, Node runtime
+public/staticwebapp.config.json ← routing, security headers / CSP, Node runtime
 .github/workflows/            ← build + deploy
 ```
 
