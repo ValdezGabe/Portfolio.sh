@@ -30,7 +30,8 @@
 ## Short bio
 I'm a Computer Science student at Oregon State focused on cybersecurity. I work across security operations, DevOps/SecOps, and cloud engineering: writing detection logic, automating infrastructure with Terraform and Ansible, and moving workloads to Azure and AWS. 
 
-I have a long term goal of becoming a CISO, and I want to work on AI and cloud security as it is the main attack surface. I want to build my breadth of knowledge and learn everything I can in the field. Next, I plan to move my detection homelab to Azure.
+TODO: one or two sentences in your own voice about what drives you / what you want to work on next.
+I have a long term goal of being a ciso and I want to work on AI and cloud security as it is the main attack surface. I want to build my breadth of knowledge and learn everythign I can in the field. I plan on moving my detection homelab to azure as I will no longer have access to the computer
 
 ## Experience
 

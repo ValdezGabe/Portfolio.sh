@@ -69,6 +69,7 @@ function validate(body: unknown): { messages: WireMessage[] } | { error: HttpRes
 
 /** Translate OpenAI-format stream chunks to browser events, dropping internal details. */
 async function* relay(res: Response, context: InvocationContext): AsyncGenerator<ClientEvent> {
+  let sentText = false
   try {
     for await (const chunk of readSse<CompletionChunk>(res.body!)) {
       if (chunk.error) {
@@ -80,7 +81,10 @@ async function* relay(res: Response, context: InvocationContext): AsyncGenerator
       const choice = chunk.choices?.[0]
       if (!choice) continue
       const text = choice.delta?.content
-      if (text) yield { type: 'delta', text }
+      if (text) {
+        sentText = true
+        yield { type: 'delta', text }
+      }
       if (choice.finish_reason === 'content_filter') {
         context.log('model reply stopped by content filter')
         yield { type: 'blocked', stage: 'model' }
@@ -88,6 +92,12 @@ async function* relay(res: Response, context: InvocationContext): AsyncGenerator
       }
       if (choice.finish_reason) {
         if (choice.finish_reason === 'length') context.log('model reply hit max_completion_tokens')
+        if (!sentText) {
+          // e.g. a reasoning model spent the whole token budget thinking.
+          context.warn(`model finished (${choice.finish_reason}) without any text`)
+          yield { type: 'error', message: FRIENDLY_ERROR }
+          return
+        }
         yield { type: 'done' }
         return
       }

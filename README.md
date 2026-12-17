@@ -97,7 +97,8 @@ To rotate the key, switch the app setting to Key 2, then regenerate Key 1.
 ## Deploy
 
 1. Portal → your Static Web App → **Overview → Manage deployment token** → copy it.
-2. GitHub → repo **Settings → Secrets and variables → Actions** → add `AZURE_STATIC_WEB_APPS_API_TOKEN`.
+2. GitHub → repo **Settings → Secrets and variables → Actions** → add `AZURE_STATIC_WEB_APPS_API_TOKEN_YELLOW_SEA_0B2E5B110`
+   (the name the workflow reads; it was created when the SWA was first linked to GitHub).
 3. Add the environment variables above to the SWA.
 4. If the SWA was linked to an older pipeline, disconnect or delete it so two pipelines don't race.
 5. Push to `main`, or run the workflow manually. The custom domain `terminalcv.com` stays bound
