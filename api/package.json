@@ -1,0 +1,19 @@
+{
+  "name": "terminalcv-api",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Azure Static Web Apps managed Function: /api/chat → Aegis gateway",
+  "main": "dist/functions/*.js",
+  "scripts": {
+    "build": "tsc",
+    "typecheck": "tsc --noEmit",
+    "start": "func start"
+  },
+  "dependencies": {
+    "@azure/functions": "^4.17.1"
+  },
+  "devDependencies": {
+    "@types/node": "^20.19.0",
+    "typescript": "~5.9.3"
+  }
+}

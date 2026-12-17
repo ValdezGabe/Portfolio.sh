@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="400" viewBox="40 80 320 400">
+  <!-- Generic lit head-and-shoulders silhouette. Replace by adding /public/me.jpg. -->
+  <defs>
+    <radialGradient id="face" cx="42%" cy="38%" r="60%">
+      <stop offset="0" stop-color="#fff"/>
+      <stop offset="0.55" stop-color="#9a9a9a"/>
+      <stop offset="1" stop-color="#2a2a2a"/>
+    </radialGradient>
+    <radialGradient id="body" cx="40%" cy="20%" r="80%">
+      <stop offset="0" stop-color="#bbb"/>
+      <stop offset="0.6" stop-color="#555"/>
+      <stop offset="1" stop-color="#111"/>
+    </radialGradient>
+    <linearGradient id="hair" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#666"/>
+      <stop offset="1" stop-color="#222"/>
+    </linearGradient>
+  </defs>
+  <rect x="0" y="0" width="400" height="500" fill="#000"/>
+  <path d="M40 500 C50 410 110 370 200 362 C290 370 350 410 360 500 Z" fill="url(#body)"/>
+  <rect x="168" y="300" width="64" height="80" rx="24" fill="#6a6a6a"/>
+  <ellipse cx="200" cy="215" rx="92" ry="118" fill="url(#face)"/>
+  <path d="M108 200 C104 120 150 88 202 88 C258 88 300 122 294 205 C284 160 250 138 200 140 C150 140 118 162 108 200 Z" fill="url(#hair)"/>
+  <ellipse cx="165" cy="215" rx="13" ry="7" fill="#333"/>
+  <ellipse cx="237" cy="215" rx="13" ry="7" fill="#444"/>
+  <path d="M200 225 L192 262 L206 262" fill="none" stroke="#666" stroke-width="5" stroke-linecap="round"/>
+  <path d="M170 292 Q200 306 230 292" fill="none" stroke="#3a3a3a" stroke-width="7" stroke-linecap="round"/>
+</svg>
