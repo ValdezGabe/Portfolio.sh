@@ -10,7 +10,7 @@ Phone: (808) 446-6022
 LinkedIn: https://www.linkedin.com/in/gabemvaldez/
 GitHub: https://github.com/ValdezGabe
 
-Bio: Gabe is a Computer Science major with a minor in Business Information Systems, focused on cybersecurity at Oregon State University. He has a strong foundation in networking, system administration, and problem-solving. He's currently seeking internship opportunities in cybersecurity, IT, or data analysis.
+Bio: Gabe is a Computer Science major with a minor in Business Information Systems, focused on cybersecurity at Oregon State University. He has a strong foundation in networking, system administration, and problem-solving.
 
 === EDUCATION ===
 School: Oregon State University
@@ -22,20 +22,42 @@ GPA: 3.45
 Coursework: Data Structures, Algorithms, Operating Systems, Databases, Computer Architecture, Computer Networks, System Administration, Project Management, Parallel Programming, Web Development, Usability Engineering, Database Management, Software Engineering, Network Security, Digital Forensics
 
 === CERTIFICATIONS ===
-- CompTIA A+ (completed)
-- Azure AZ-900 (completed)
-- CompTIA Network+ (in progress)
-- CompTIA Security+ (in progress)
-- Azure AZ-900 (in progress)
+- CompTIA Security+ (earned November 2026)
+- CompTIA A+ (earned)
+- Microsoft Azure AZ-900 (earned)
+- Microsoft Azure AZ-104 (in progress, expected February 2027)
+
+=== EXPERIENCE ===
+1. Information Security Engineer Intern, Concora Credit, Beaverton OR (Jun 2026 - Aug 2026)
+   - Built PCI DSS compliant Azure and PowerShell automation for identity lifecycle management, writing 8 Conditional Access policies and enforcing MFA and Entra ID SSO
+   - Automated Joiner-Mover-Leaver for 800 groups with Azure Automation and Hybrid Worker runbooks, bridging on-prem AD with Entra ID and cutting onboarding/offboarding from 30 min to under 5
+2. Cybersecurity Analyst, ORTSOC, Corvallis OR (Sep 2025 - Jun 2026)
+   - Expanded sensor and log ingestion to 5+ sensors with Zeek, Logstash, and the ELK Stack
+   - Triaged 10,000+ weekly Elastic SIEM alerts with KQL, mapped to MITRE ATT&CK; wrote 2 IR playbooks and a client threat profile
+   - Pen test documenting 5 vulnerabilities and a GRC gap analysis against NIST CSF 2.0 and 800-53 using OpenVAS
+3. IT Technician, Oregon State University (Jul 2025 - Present)
+   - Resolves 97% of Tier 1 tickets directly; reduced queue 60%
+   - Automates AD and Entra ID account management with PowerShell, cutting resolution time 40%
+   - Provisions 200+ Windows, Linux, and macOS endpoints with MECM, Jamf, Bash, Intune
+4. Undergraduate Learning Assistant, System Administration, Oregon State University (Mar 2026 - Present)
+   - Supports 100+ students in AWS labs (EC2, IAM, VPC), troubleshooting Linux permissions, scripts, and services
+
+=== LEADERSHIP ===
+DAMSEC, CCDC and DoE CyberForce (Sep 2023 - Present)
+- Leads detection and response with Wazuh, Sysmon, auditd, and custom ATT&CK-mapped rules
+- Hardens mixed Windows/Linux networks (least-privilege GPOs, default-deny firewalls), validated with Wazuh, Nessus, and red team results
+- Writes documentation and delivers C-suite security briefings
 
 === SKILLS ===
-Languages: Python, C, C++, SQL, PHP, JavaScript, Node.js, CSS, HTML, Prolog, Haskell
-Frameworks: React, Express, TensorFlow, TensorFlow Lite
-Tools: AWS, Docker, NumPy, OpenCV, Git, CUDA, Ansible, Terraform, Bash, PowerShell
-Security: Wireshark, ELK Stack, Elasticsearch, Kibana, Logstash
-Systems: Linux, Kali Linux, Ubuntu, Alma Linux, Active Directory, VMware, VirtualBox, TCP/IP
+Languages: Python, PowerShell, Bash, SQL, C, C++, Rust, Go, x86 Assembly
+Security: Elastic/ELK, Microsoft Sentinel, Splunk, Wazuh, Zeek, Suricata, Sysmon, OpenVAS, Nessus, Nmap, Metasploit
+Cloud & Systems: AWS (EC2, IAM, VPC), Azure (Entra ID, Automation), Active Directory, Intune, Jamf, MECM, VMware Workstation, Terraform, Ansible, Docker, GitHub Actions, Linux, Git
 
 === PROJECTS ===
+0. Detection Engineering Homelab
+   - Isolated Windows/Linux lab with AD; ran 25 ATT&CK techniques with Atomic Red Team. Wrote 18 Sigma rules, raising coverage from 40% to 82% and cutting false positives 43%. Automated alert enrichment with Shuffle SOAR, VirusTotal, and AbuseIPDB.
+   - Tech: VMware Workstation, Wazuh, Splunk, Sysmon, Sigma, Shuffle SOAR
+
 1. ML-Based Network Intrusion Detection System
    - Architected a Deep Learning NIDS using LSTM neural networks to classify 9 cybersecurity threat categories with 95%+ accuracy across 100K+ network traffic samples from UNSW-NB15 dataset. Implemented MLOps monitoring via Tableau Cloud.
    - Tech: Python, TensorFlow, Keras, Scikit-learn, Pandas, Tableau

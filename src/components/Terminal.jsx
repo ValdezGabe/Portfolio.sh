@@ -24,7 +24,7 @@ const box = (title) => {
 };
 
 const certsByStatus = (status) =>
-  certGraph.nodes.filter(n => n.status === status).map(n => n.name);
+  certGraph.nodes.filter(n => n.status === status).map(n => n.note ? `${n.name} (${n.note})` : n.name);
 
 const aboutText = `
 ${box('About Me')}

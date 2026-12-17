@@ -195,7 +195,7 @@ const Portfolio = () => {
                     <div className="cert-node-marker">{statusIcon[n.status]}</div>
                     <div className="cert-node-body">
                       <span className="cert-node-name">{n.name}</span>
-                      <span className="cert-node-status">{statusLabel[n.status]}</span>
+                      <span className="cert-node-status">{statusLabel[n.status]}{n.note ? ` · ${n.note}` : ''}</span>
                     </div>
                   </div>
                 );
@@ -213,7 +213,7 @@ const Portfolio = () => {
                     <li key={n.id} className={`cert-m-node ${n.status}`}>
                       <span className="cert-m-marker">{statusIcon[n.status]}</span>
                       <span className="cert-m-name">{n.name}</span>
-                      <span className="cert-m-status">{statusLabel[n.status]}</span>
+                      <span className="cert-m-status">{statusLabel[n.status]}{n.note ? ` · ${n.note}` : ''}</span>
                     </li>
                   ))}
                 </ol>
@@ -226,7 +226,7 @@ const Portfolio = () => {
                   <li key={n.id} className={`cert-m-node ${n.status} ${n.capstone ? 'capstone' : ''}`}>
                     <span className="cert-m-marker">{statusIcon[n.status]}</span>
                     <span className="cert-m-name">{n.name}</span>
-                    <span className="cert-m-status">{statusLabel[n.status]}</span>
+                    <span className="cert-m-status">{statusLabel[n.status]}{n.note ? ` · ${n.note}` : ''}</span>
                   </li>
                 ))}
               </ol>

@@ -13,7 +13,7 @@ export const personalInfo = {
 
 export const about = `Hi, my name is Gabe Valdez. I'm a Computer Science major with a minor in Business Information Systems, focused on cybersecurity at Oregon State University.
 
-I work across cybersecurity, DevOps/SecOps, and cloud engineering — building detection logic, automating infrastructure with Terraform/Ansible, and migrating workloads to Azure/AWS. Currently a Cybersecurity Student Analyst at ORTSOC and an incoming InfoSec Intern at Concora Credit.`;
+I work across cybersecurity, DevOps/SecOps, and cloud engineering — building detection logic, automating infrastructure with Terraform/Ansible, and migrating workloads to Azure/AWS. Most recently an Information Security Engineer Intern at Concora Credit and a Cybersecurity Analyst at ORTSOC; currently an IT Technician and System Administration Learning Assistant at OSU.`;
 
 export const education = {
   school: "Oregon State University",
@@ -43,39 +43,24 @@ export const education = {
 
 export const experience = [
   {
-    title: "Information Security Intern",
+    title: "Information Security Engineer Intern",
     company: "Concora Credit",
     location: "Beaverton, OR",
     period: "Jun 2026 -- Aug 2026",
-    upcoming: true,
     bullets: [
-      "Analyze hygiene of a multi-thousand-directory environment, surfacing stale permissions and access risks",
-      "Optimize and automate manual security workflows to reduce response time and analyst toil",
-      "Migrate on-premise systems to Azure cloud, hardening identity, networking, and access controls during cutover"
+      "Built PCI DSS compliant Azure and PowerShell automation for identity lifecycle management, writing 8 Conditional Access policies and enforcing MFA and Entra ID SSO",
+      "Automated Joiner-Mover-Leaver for 800 groups with Azure Automation and Hybrid Worker runbooks, bridging on-prem AD with Entra ID and cutting onboarding/offboarding from 30 min to under 5"
     ]
   },
   {
-    title: "Cybersecurity Student Analyst",
+    title: "Cybersecurity Analyst",
     company: "ORTSOC — The Nation's First Cybersecurity Teaching Hospital™",
     location: "Corvallis, OR",
-    period: "Sep 2025 -- Present",
+    period: "Sep 2025 -- Jun 2026",
     bullets: [
-      "Triage 10,000+ weekly security alerts in Elastic SIEM, authoring KQL detection rules and correlation dashboards that map IOCs to adversary TTPs across the MITRE ATT&CK kill chain",
-      "Hunt advanced threats across 1M+ endpoints using Zeek and Suricata, identifying C2 beaconing, DNS tunneling, and lateral movement; tuned detection logic cut false positives by 30%",
-      "Execute penetration tests and vulnerability assessments for real-world clients using Metasploit, Nmap, and Burp Suite, scoped to OWASP Top 10 and NIST 800-115 methodologies",
-      "Lead incident response cases per NIST 800-61: disk/memory forensics, chain-of-custody documentation, and remediation reports for stakeholders",
-      "Conduct GRC gap analyses mapped to NIST CSF 2.0, NIST 800-53, and CIS Controls, producing risk register updates and control recommendations"
-    ]
-  },
-  {
-    title: "Undergraduate Learning Assistant — System Administration",
-    company: "Oregon State University",
-    location: "Corvallis, OR",
-    period: "Mar 2026 -- Present",
-    bullets: [
-      "Guide 150+ students through Terraform-based AWS labs covering EC2, VPC, security groups, NACLs, IAM roles, and CloudFormation, reinforcing IaC and cloud networking fundamentals",
-      "Mentor on Ansible playbook design, Linux hardening (CIS Benchmarks), user/group administration, and automated patching across heterogeneous fleets",
-      "Support coursework on OS installation, dynamic routing, identity management, Docker containerization, and CI/CD fundamentals across a 10-week curriculum"
+      "Expanded sensor and log ingestion to 5+ sensors with Zeek, Logstash, and the ELK Stack",
+      "Triaged 10,000+ weekly Elastic SIEM alerts with KQL, mapped to MITRE ATT&CK; wrote 2 IR playbooks and a client threat profile",
+      "Ran a pen test documenting 5 vulnerabilities and a GRC gap analysis against NIST CSF 2.0 and 800-53 using OpenVAS"
     ]
   },
   {
@@ -84,8 +69,29 @@ export const experience = [
     location: "Corvallis, OR",
     period: "Jul 2025 -- Present",
     bullets: [
-      "Triage and resolve ServiceNow tickets using PowerShell and Bash automation, reducing manual resolution time by 40% with a 98%+ first-contact resolution rate",
-      "Administer 10,000+ Active Directory accounts, group policies, and 3,500+ DNS/DHCP configurations; enforce least-privilege access controls and monitor for unauthorized privilege escalation"
+      "Resolve 97% of Tier 1 tickets directly; reduced queue 60%",
+      "Automate AD and Entra ID account management with PowerShell, cutting resolution time 40%",
+      "Provision 200+ Windows, Linux, and macOS endpoints with MECM, Jamf, Bash, and Intune"
+    ]
+  },
+  {
+    title: "Undergraduate Learning Assistant — System Administration",
+    company: "Oregon State University",
+    location: "Corvallis, OR",
+    period: "Mar 2026 -- Present",
+    bullets: [
+      "Support 100+ students in AWS labs (EC2, IAM, VPC), troubleshooting Linux permissions, scripts, and services"
+    ]
+  },
+  {
+    title: "Leadership — CCDC & DoE CyberForce",
+    company: "DAMSEC",
+    location: "Corvallis, OR",
+    period: "Sep 2023 -- Present",
+    bullets: [
+      "Lead detection and response with Wazuh, Sysmon, auditd, and custom ATT&CK-mapped rules",
+      "Harden mixed Windows/Linux networks (least-privilege GPOs, default-deny firewalls), validated with Wazuh, Nessus, and red team results",
+      "Write documentation and deliver C-suite security briefings"
     ]
   }
 ];
@@ -108,44 +114,17 @@ export const coreSkills = [
 ];
 
 export const additionalSkills = {
-  "Security & Forensics": [
-    "Elastic SIEM / KQL",
-    "Zeek",
-    "Suricata",
-    "Metasploit",
-    "Nmap",
-    "Burp Suite",
-    "ELK Stack",
-    "MITRE ATT&CK",
-    "NIST 800-61",
-    "NIST 800-53",
-    "NIST CSF 2.0",
-    "CIS Controls",
-    "OWASP Top 10"
+  "Languages": [
+    "Python", "PowerShell", "Bash", "SQL", "C", "C++", "Rust", "Go", "x86 Assembly"
   ],
-  "Cloud & Infrastructure": [
-    "Azure",
-    "Ansible",
-    "CloudFormation",
-    "EC2 / VPC / IAM",
-    "Active Directory",
-    "DNS / DHCP",
-    "ServiceNow"
+  "Security": [
+    "Elastic / ELK", "Microsoft Sentinel", "Splunk", "Wazuh", "Zeek", "Suricata",
+    "Sysmon", "OpenVAS", "Nessus", "Nmap", "Metasploit"
   ],
-  "Systems & Networking": [
-    "TCP/IP",
-    "Kali Linux",
-    "Ubuntu",
-    "Alma Linux",
-    "VMware",
-    "VirtualBox",
-    "PowerShell"
-  ],
-  "Other Languages & Libs": [
-    "JavaScript",
-    "Node.js",
-    "HTML",
-    "CSS"
+  "Cloud & Systems": [
+    "AWS (EC2, IAM, VPC)", "Azure (Entra ID, Automation)", "Active Directory", "Intune",
+    "Jamf", "MECM", "VMware Workstation", "Terraform", "Ansible", "Docker",
+    "GitHub Actions", "Linux", "Git"
   ]
 };
 
@@ -160,12 +139,11 @@ export const certGraph = {
   ],
   nodes: [
     { id: 'aplus',   name: 'CompTIA A+',          status: 'completed',   col: 0, row: 0 },
-    { id: 'netplus', name: 'CompTIA Network+',    status: 'in-progress', col: 0, row: 1 },
-    { id: 'secplus', name: 'CompTIA Security+',   status: 'in-progress', col: 0, row: 2 },
-    { id: 'sc200',   name: 'Microsoft SC-200',    status: 'in-progress', col: 0, row: 3 },
+    { id: 'secplus', name: 'CompTIA Security+',   status: 'completed',   col: 0, row: 1, note: 'Nov 2026' },
+    { id: 'sc200',   name: 'Microsoft SC-200',    status: 'planned',     col: 0, row: 2 },
 
     { id: 'az900',   name: 'Azure AZ-900',        status: 'completed',   col: 1, row: 0 },
-    { id: 'az104',   name: 'Azure AZ-104',        status: 'planned',     col: 1, row: 1 },
+    { id: 'az104',   name: 'Azure AZ-104',        status: 'in-progress', col: 1, row: 1, note: 'exp. Feb 2027' },
     { id: 'az500',   name: 'Azure AZ-500',        status: 'planned',     col: 1, row: 2 },
 
     { id: 'tf',      name: 'Terraform Associate', status: 'planned',     col: 2, row: 0 },
@@ -175,8 +153,7 @@ export const certGraph = {
     { id: 'cissp',   name: 'CISSP',               status: 'planned',     col: 1, row: 5, spine: true, capstone: true }
   ],
   edges: [
-    { from: 'aplus',   to: 'netplus' },
-    { from: 'netplus', to: 'secplus' },
+    { from: 'aplus',   to: 'secplus' },
     { from: 'secplus', to: 'sc200' },
 
     { from: 'az900',   to: 'az104' },
@@ -193,6 +170,12 @@ export const certGraph = {
 };
 
 export const projects = [
+  {
+    title: "Detection Engineering Homelab",
+    description: "Isolated Windows/Linux lab with Active Directory for detection engineering. Ran 25 MITRE ATT&CK techniques with Atomic Red Team, wrote 18 Sigma rules that raised coverage from 40% to 82% and cut false positives 43%, and automated alert enrichment with Shuffle SOAR, VirusTotal, and AbuseIPDB.",
+    tech: ["VMware Workstation", "Wazuh", "Splunk", "Sysmon", "Sigma", "Shuffle SOAR"],
+    highlights: ["Coverage: 40% → 82%", "False positives −43%", "Automated SOAR enrichment"]
+  },
   {
     title: "Computa",
     hackathon: "BeaverHacks 2026",
