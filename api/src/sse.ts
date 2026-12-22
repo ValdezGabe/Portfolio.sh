@@ -1,7 +1,7 @@
 /** Events sent to the browser. Mirrors src/chat/streamClient.ts. */
 export type ClientEvent =
   | { type: 'delta'; text: string }
-  | { type: 'blocked'; stage: 'inbound' | 'model' }
+  | { type: 'blocked'; stage: 'inbound' | 'model' | 'offtopic' }
   | { type: 'error'; message: string }
   | { type: 'done' }
 

@@ -1,6 +1,5 @@
 import { useEffect, useRef } from 'react'
 import { site } from '../config/site'
-import type { Theme } from '../config/themes'
 import { CloseIcon, GitHubIcon, LinkedInIcon, MailIcon, PlusIcon } from './icons'
 
 interface Props {
@@ -9,8 +8,6 @@ interface Props {
   onPick: (id: string, question: string) => void
   onNewChat?: () => void
   busy?: boolean
-  theme: Theme
-  onCycleTheme: () => void
   /** Mobile drawer state. On lg+ the sidebar is always shown. */
   open: boolean
   onClose: () => void
@@ -21,7 +18,7 @@ type Entry = { id: string; label: string; question: string }
 const iconLink =
   'grid size-8 place-items-center rounded-md text-muted transition-colors hover:bg-raised hover:text-ink'
 
-export function Sidebar({ activeId, onPick, onNewChat, busy, theme, onCycleTheme, open, onClose }: Props) {
+export function Sidebar({ activeId, onPick, onNewChat, busy, open, onClose }: Props) {
   const closeRef = useRef<HTMLButtonElement>(null)
 
   useEffect(() => {
@@ -136,15 +133,6 @@ export function Sidebar({ activeId, onPick, onNewChat, busy, theme, onCycleTheme
           <a className={iconLink} href={`mailto:${site.email}`} aria-label="Email">
             <MailIcon className="size-4" />
           </a>
-          <button
-            type="button"
-            onClick={onCycleTheme}
-            aria-label={`Theme: ${theme.label}. Switch theme`}
-            className="ml-auto inline-flex items-center gap-1.5 whitespace-nowrap rounded-md border border-line-hi bg-bg/60 px-2.5 py-1 font-mono text-[11px] text-muted transition-colors hover:border-accent/60 hover:text-mint"
-          >
-            <span className="size-1.5 rounded-full bg-accent shadow-[0_0_8px_var(--color-accent)]" />
-            {theme.label}
-          </button>
         </div>
       </aside>
     </>

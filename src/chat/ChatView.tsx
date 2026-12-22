@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react'
-import type { AvatarPalette, AvatarState } from '../avatar/engine'
+import type { AvatarState } from '../avatar/engine'
 import { site } from '../config/site'
 import type { ChatMessage } from '../types'
 import { Composer } from './Composer'
@@ -12,10 +12,9 @@ interface Props {
   avatarState: AvatarState
   onSend: (text: string) => void
   onStop: () => void
-  palette: AvatarPalette
 }
 
-export function ChatView({ messages, streaming, avatarState, onSend, onStop, palette }: Props) {
+export function ChatView({ messages, streaming, avatarState, onSend, onStop }: Props) {
   const scrollRef = useRef<HTMLDivElement>(null)
   const pinned = useRef(true)
 
@@ -40,7 +39,7 @@ export function ChatView({ messages, streaming, avatarState, onSend, onStop, pal
         <h1 className="sr-only">Chat with an AI version of Gabe Valdez</h1>
         <ol className="mx-auto max-w-2xl space-y-6 px-4 py-6">
           {messages.map((m) => (
-            <MessageItem key={m.id} message={m} live={m.id === lastAssistant} avatarState={avatarState} palette={palette} />
+            <MessageItem key={m.id} message={m} live={m.id === lastAssistant} avatarState={avatarState} />
           ))}
         </ol>
       </div>

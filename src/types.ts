@@ -4,7 +4,7 @@ export type Role = 'user' | 'assistant'
  * pending   – sent, waiting for the first token
  * streaming – tokens arriving
  * done      – complete; included in history sent to the server
- * blocked   – stopped by the model's content filter
+ * blocked   – stopped by the content filter or as off-topic
  * limited   – a rate/length/turn limit was hit
  * error     – network or server failure
  * excluded  – a user message whose reply failed; left out of history

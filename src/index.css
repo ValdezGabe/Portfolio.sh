@@ -5,7 +5,7 @@
   --font-mono: 'Geist Mono Variable', ui-monospace, 'SF Mono', Menlo, monospace;
   --font-display: 'VT323', 'Geist Mono Variable', ui-monospace, monospace;
 
-  /* Default theme: phosphor (green). Other themes override these below. */
+  /* Phosphor green. The portrait's colors are in src/config/avatar.config.ts. */
   --color-bg: #070c09;
   --color-surface: #0d1510;
   --color-raised: #142019;
@@ -18,36 +18,6 @@
   --color-accent-hi: #45d585;
   --color-accent-2: #1f8f5a;
   --color-mint: #c7f5d9;
-}
-
-/* Theme overrides. Add a block here and an entry in src/config/themes.ts. */
-:root[data-theme='amber'] {
-  --color-bg: #0c0905;
-  --color-surface: #16110a;
-  --color-raised: #1f180e;
-  --color-line: #2d2415;
-  --color-line-hi: #4a3b20;
-  --color-ink: #f4ecdb;
-  --color-muted: #b5a78b;
-  --color-faint: #7d7058;
-  --color-accent: #f5a524;
-  --color-accent-hi: #ffb84a;
-  --color-accent-2: #b8741a;
-  --color-mint: #ffe2a8;
-}
-:root[data-theme='ice'] {
-  --color-bg: #060b0d;
-  --color-surface: #0c1518;
-  --color-raised: #122024;
-  --color-line: #1a2c31;
-  --color-line-hi: #2b4349;
-  --color-ink: #e2f1f3;
-  --color-muted: #93abb0;
-  --color-faint: #5f7a80;
-  --color-accent: #2dd4bf;
-  --color-accent-hi: #5eead4;
-  --color-accent-2: #0f8f84;
-  --color-mint: #c6f6ef;
 }
 
 @layer base {

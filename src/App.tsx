@@ -8,7 +8,6 @@ import { useChat } from './chat/useChat'
 import { Header } from './layout/Header'
 import { Sidebar } from './layout/Sidebar'
 import { usePrefersReducedMotion } from './lib/usePrefersReducedMotion'
-import { useTheme } from './lib/useTheme'
 
 // Warm the small portrait during idle time so the landing → chat handoff is instant.
 const warmSmall = () => void getAsciiGrid(avatarConfig.cols.small).catch(() => {})
@@ -17,7 +16,6 @@ else setTimeout(warmSmall, 1500)
 
 export default function App() {
   const chat = useChat()
-  const { theme, cycle } = useTheme()
   const reduced = usePrefersReducedMotion()
   const started = chat.messages.length > 0
   const [activeId, setActiveId] = useState<string | null>(null)
@@ -68,8 +66,6 @@ export default function App() {
         onPick={pick}
         onNewChat={started ? reset : undefined}
         busy={chat.streaming}
-        theme={theme}
-        onCycleTheme={cycle}
         open={menuOpen}
         onClose={closeMenu}
       />
@@ -82,10 +78,9 @@ export default function App() {
             avatarState={chat.avatarState}
             onSend={typed}
             onStop={chat.stop}
-            palette={theme.avatar}
           />
         ) : (
-          <Landing onSend={typed} avatarState={chat.avatarState} theme={theme} />
+          <Landing onSend={typed} avatarState={chat.avatarState} />
         )}
       </div>
       <div className="sr-only" aria-live="polite" aria-atomic="true">
