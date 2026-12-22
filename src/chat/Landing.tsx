@@ -2,17 +2,15 @@ import { Fragment } from 'react'
 import { AsciiAvatar } from '../avatar/AsciiAvatar'
 import type { AvatarState } from '../avatar/engine'
 import { site } from '../config/site'
-import type { Theme } from '../config/themes'
 import { Composer } from './Composer'
 import { SuggestionChips } from './SuggestionChips'
 
 interface Props {
   onSend: (text: string) => void
   avatarState: AvatarState
-  theme: Theme
 }
 
-export function Landing({ onSend, avatarState, theme }: Props) {
+export function Landing({ onSend, avatarState }: Props) {
   return (
     <main className="@container relative flex min-h-0 flex-1 flex-col items-center overflow-hidden">
       <div aria-hidden="true" className="horizon" />
@@ -37,7 +35,6 @@ export function Landing({ onSend, avatarState, theme }: Props) {
           size="large"
           state={avatarState}
           trackPointer
-          palette={theme.avatar}
           align="end"
           className="vt-avatar h-full max-h-[1100px] max-w-full"
         />

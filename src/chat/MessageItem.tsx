@@ -1,6 +1,6 @@
 import { memo } from 'react'
 import { AsciiAvatar } from '../avatar/AsciiAvatar'
-import type { AvatarPalette, AvatarState } from '../avatar/engine'
+import type { AvatarState } from '../avatar/engine'
 import type { ChatMessage } from '../types'
 import { Markdown } from './Markdown'
 
@@ -9,7 +9,6 @@ interface Props {
   /** The newest assistant message gets the live avatar. */
   live: boolean
   avatarState: AvatarState
-  palette: AvatarPalette
 }
 
 function Thinking() {
@@ -22,7 +21,7 @@ function Thinking() {
   )
 }
 
-export const MessageItem = memo(function MessageItem({ message, live, avatarState, palette }: Props) {
+export const MessageItem = memo(function MessageItem({ message, live, avatarState }: Props) {
   if (message.role === 'user') {
     return (
       <li className="flex justify-end">
@@ -45,7 +44,6 @@ export const MessageItem = memo(function MessageItem({ message, live, avatarStat
       <div className="w-12 shrink-0 pt-0.5">
         <AsciiAvatar
           size="small"
-          palette={palette}
           state={live ? avatarState : 'idle'}
           live={live}
           intro={live}

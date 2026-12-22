@@ -40,8 +40,6 @@ export interface EngineOptions {
   /** Highlight the mouth box (tuning aid). */
   debugMouth?: boolean
   config?: AvatarConfig
-  /** Override the config palette (used by the theme switcher). */
-  palette?: AvatarPalette
 }
 
 export interface AvatarPalette {
@@ -99,7 +97,7 @@ export class AsciiAvatarEngine {
     if (!ctx) throw new Error('2D canvas unavailable')
     this.ctx = ctx
     this.cfg = opts.config ?? avatarConfig
-    this.palette = opts.palette ?? this.cfg.palette
+    this.palette = this.cfg.palette
     this.ramp = this.cfg.ramp
     this.rampLen = this.ramp.length
     this.still = !!opts.still

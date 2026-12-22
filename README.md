@@ -48,7 +48,7 @@ npm run dev:mock   # fake /api/chat on :7071
 npm run dev        # http://localhost:5173 (proxies /api → :7071)
 ```
 
-In mock mode, type `blocktest`, `filtertest`, or `errortest` to see the prompt-filtered, reply-filtered, and error states.
+In mock mode, type `blocktest`, `filtertest`, `offtopictest`, or `errortest` to see the prompt-filtered, reply-filtered, off-topic, and error states.
 
 **Against the real Azure OpenAI deployment:**
 
@@ -74,9 +74,13 @@ and locally in `api/local.settings.json`. **The browser never sees any of them.*
 | `AZURE_OPENAI_REASONING_EFFORT` | no | For reasoning models only, e.g. `minimal` or `low`. Leave unset otherwise |
 | `MAX_MESSAGE_CHARS` | no (1000) | Max characters per visitor message |
 | `MAX_TURNS` | no (20) | Max visitor messages per chat |
-| `RATE_LIMIT_PER_MINUTE` | no (8) | Per-IP requests per minute |
+| `RATE_LIMIT_PER_MINUTE` | no (5) | Per-IP requests per minute |
+| `RATE_LIMIT_PER_HOUR` | no (30) | Per-IP requests per rolling hour |
 | `RATE_LIMIT_PER_DAY` | no (60) | Per-IP requests per day (UTC) |
+| `GLOBAL_LIMIT_PER_MINUTE` | no (6) | All visitors combined per minute. Sized for a 15K tokens-per-minute quota; raise both together |
 | `GLOBAL_LIMIT_PER_DAY` | no (500) | All visitors combined per day. **This is the main cost cap.** |
+| `OFF_TOPIC_STRIKES` | no (4) | Off-topic or filtered prompts per IP in 10 minutes before a pause |
+| `OFF_TOPIC_COOLDOWN_MINUTES` | no (10) | How long that pause lasts |
 | `MAX_OUTPUT_TOKENS` | no (500) | Reply length cap (`max_completion_tokens`; includes reasoning tokens on reasoning models) |
 | `DISABLE_HTTP_STREAM` | no | `true` = send the reply in one piece instead of streaming |
 | `MOCK_MODEL` | dev only | `true` + no `AZURE_OPENAI_ENDPOINT` = canned replies |
@@ -131,9 +135,12 @@ If `me.jpg` is missing, a generic silhouette (`public/avatar-placeholder.svg`) i
 
 ## Abuse and cost controls
 
-- **In the Function:** message length, turns per chat, per-IP per-minute and per-day limits, a
-  global daily cap, request size, and a reply token cap. These are in-memory per instance:
+- **In the Function:** message length, turns per chat, per-IP per-minute, per-hour, and
+  per-day limits, global per-minute and daily caps, request size, and a reply token cap. These are in-memory per instance:
   enough to stop casual abuse and cap spend, but not a hard guarantee.
+- **Off-topic guardrail:** `prompts/system.md` tells the model to answer unrelated prompts with only
+  `[OFF_TOPIC]`. The Function swaps that for a fixed redirect and counts a strike. Repeated strikes
+  pause that IP without calling the model.
 - **In Azure OpenAI:** the deployment's content filters block harmful prompts and replies, and its
   tokens-per-minute limit is a hard ceiling on throughput.
 - **Recommended:** create an Azure budget with email alerts, for example $10/month with alerts at

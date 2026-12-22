@@ -5,7 +5,7 @@
  *
  * Try these in the chat to exercise each UI state:
  *   "blocktest"  → prompt filtered    "filtertest" → reply filtered mid-stream
- *   "errortest"  → upstream error
+ *   "errortest"  → upstream error     "offtopictest" → off-topic redirect (counts a strike)
  */
 import type { WireMessage } from './foundry'
 import type { ClientEvent } from './sse'
@@ -20,11 +20,16 @@ Once \`AZURE_OPENAI_ENDPOINT\`, \`AZURE_OPENAI_KEY\`, and \`AZURE_OPENAI_DEPLOYM
 - Links like https://github.com/ValdezGabe
 - Email: gabemakanavaldez@gmail.com`
 
-export async function* mockStream(messages: WireMessage[]): AsyncGenerator<ClientEvent> {
+export async function* mockStream(messages: WireMessage[], onOffTopic: () => void): AsyncGenerator<ClientEvent> {
   const last = messages[messages.length - 1].content.toLowerCase()
   await sleep(500)
   if (last.includes('blocktest')) {
     yield { type: 'blocked', stage: 'inbound' }
+    return
+  }
+  if (last.includes('offtopictest')) {
+    onOffTopic()
+    yield { type: 'blocked', stage: 'offtopic' }
     return
   }
   if (last.includes('errortest')) {

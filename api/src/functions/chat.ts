@@ -1,8 +1,8 @@
 import { app, type HttpRequest, type HttpResponseInit, type InvocationContext } from '@azure/functions'
 import { callModel, isPromptFiltered, type WireMessage } from '../foundry'
-import { LIMITS, checkRate, clientIp } from '../limits'
+import { LIMITS, checkRate, clientIp, recordStrike } from '../limits'
 import { mockStream } from '../mock'
-import { systemPrompt } from '../prompt'
+import { TOPIC_REMINDER, systemPrompt } from '../prompt'
 import { encodeEvent, readSse, type ClientEvent, type CompletionChunk } from '../sse'
 
 // Stream responses as they arrive. If the hosting proxy buffers them, the
@@ -13,6 +13,9 @@ app.setup({ enableHttpStream: STREAMING })
 
 const USE_MOCK = process.env.MOCK_MODEL === 'true' && !process.env.AZURE_OPENAI_ENDPOINT
 const UPSTREAM_TIMEOUT_MS = 40_000 // SWA managed Functions time out at 45 s
+
+/** What prompts/system.md tells the model to reply with for off-topic messages. */
+const OFF_TOPIC = '[OFF_TOPIC]'
 
 const FRIENDLY_ERROR =
   "I couldn't reach my AI just now. Try again in a minute, or email me at gabemakanavaldez@gmail.com."
@@ -67,9 +70,19 @@ function validate(body: unknown): { messages: WireMessage[] } | { error: HttpRes
   return { messages: out }
 }
 
+/** Length of the longest suffix of `text` that could be the start of the marker. */
+function markerTail(text: string): number {
+  for (let n = Math.min(text.length, OFF_TOPIC.length - 1); n > 0; n--) {
+    if (OFF_TOPIC.startsWith(text.slice(-n))) return n
+  }
+  return 0
+}
+
 /** Translate OpenAI-format stream chunks to browser events, dropping internal details. */
-async function* relay(res: Response, context: InvocationContext): AsyncGenerator<ClientEvent> {
+async function* relay(res: Response, context: InvocationContext, ip: string): AsyncGenerator<ClientEvent> {
   let sentText = false
+  // Text not sent yet because it could be the start of the off-topic marker.
+  let held = ''
   try {
     for await (const chunk of readSse<CompletionChunk>(res.body!)) {
       if (chunk.error) {
@@ -82,8 +95,26 @@ async function* relay(res: Response, context: InvocationContext): AsyncGenerator
       if (!choice) continue
       const text = choice.delta?.content
       if (text) {
-        sentText = true
-        yield { type: 'delta', text }
+        held += text
+        const at = held.indexOf(OFF_TOPIC)
+        const ready = at === -1 ? held.slice(0, held.length - markerTail(held)) : held.slice(0, at).trimEnd()
+        // Leading whitespace waits too, so a marker after it still counts as the whole reply.
+        if (sentText ? ready : ready.trim()) {
+          sentText = true
+          yield { type: 'delta', text: ready }
+          held = held.slice(ready.length)
+        }
+        if (at !== -1) {
+          if (sentText) {
+            // A mixed message: the relevant part was answered, so just end there.
+            yield { type: 'done' }
+          } else {
+            context.log('off-topic prompt')
+            recordStrike(ip)
+            yield { type: 'blocked', stage: 'offtopic' }
+          }
+          return
+        }
       }
       if (choice.finish_reason === 'content_filter') {
         context.log('model reply stopped by content filter')
@@ -91,6 +122,11 @@ async function* relay(res: Response, context: InvocationContext): AsyncGenerator
         return
       }
       if (choice.finish_reason) {
+        if (held.trim()) {
+          // It only looked like the start of the marker.
+          sentText = true
+          yield { type: 'delta', text: held }
+        }
         if (choice.finish_reason === 'length') context.log('model reply hit max_completion_tokens')
         if (!sentText) {
           // e.g. a reasoning model spent the whole token budget thinking.
@@ -153,16 +189,21 @@ export async function chat(request: HttpRequest, context: InvocationContext): Pr
   const checked = validate(body)
   if ('error' in checked) return checked.error
 
-  const hit = checkRate(clientIp(request.headers))
+  const ip = clientIp(request.headers)
+  const hit = checkRate(ip)
   if (hit) {
     return jsonError(429, hit.code, hit.message, { 'Retry-After': String(hit.retryAfter) })
   }
 
-  if (USE_MOCK) return respond(mockStream(checked.messages))
+  if (USE_MOCK) return respond(mockStream(checked.messages, () => recordStrike(ip)))
 
   let messages: WireMessage[]
   try {
-    messages = [{ role: 'system', content: systemPrompt() }, ...checked.messages]
+    messages = [
+      { role: 'system', content: systemPrompt() },
+      ...checked.messages,
+      { role: 'system', content: TOPIC_REMINDER },
+    ]
   } catch (e) {
     context.error(`could not load persona files: ${(e as Error).message}`)
     return jsonError(500, 'server_error', FRIENDLY_ERROR)
@@ -180,15 +221,22 @@ export async function chat(request: HttpRequest, context: InvocationContext): Pr
     const detail = await res.text().catch(() => '')
     if (isPromptFiltered(res.status, detail)) {
       context.log('prompt rejected by content filter')
+      recordStrike(ip)
       return respond((async function* (): AsyncGenerator<ClientEvent> {
         yield { type: 'blocked', stage: 'inbound' }
       })())
     }
     context.error(`model responded ${res.status}: ${detail.slice(0, 300)}`)
+    if (res.status === 429) {
+      // The deployment's own tokens-per-minute quota is used up.
+      return jsonError(429, 'busy', 'A lot of people are chatting right now. Try again in a minute.', {
+        'Retry-After': '60',
+      })
+    }
     return jsonError(502, 'upstream_error', FRIENDLY_ERROR)
   }
 
-  return respond(relay(res, context))
+  return respond(relay(res, context, ip))
 }
 
 app.http('chat', {

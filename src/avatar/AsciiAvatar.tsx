@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { avatarConfig } from '../config/avatar.config'
 import { usePrefersReducedMotion } from '../lib/usePrefersReducedMotion'
-import { AsciiAvatarEngine, type AvatarPalette, type AvatarState } from './engine'
+import { AsciiAvatarEngine, type AvatarState } from './engine'
 import { getAsciiGrid } from './sampleImage'
 
 interface Props {
@@ -14,8 +14,6 @@ interface Props {
   trackPointer?: boolean
   /** Decorative avatars are hidden from screen readers. */
   decorative?: boolean
-  /** Colors; defaults to avatarConfig.palette. */
-  palette?: AvatarPalette
   /** Vertical placement of the portrait inside its frame. */
   align?: 'center' | 'end'
 
@@ -38,7 +36,6 @@ export function AsciiAvatar({
   intro = true,
   trackPointer = false,
   decorative = false,
-  palette,
   align = 'center',
   className = '',
 }: Props) {
@@ -68,7 +65,6 @@ export function AsciiAvatar({
           intro: intro && !reduced,
           introMs: size === 'small' ? 650 : undefined,
           debugMouth,
-          palette,
         })
         engineRef.current = engine
         engine.layout(wrap.clientWidth, wrap.clientHeight)
@@ -95,7 +91,7 @@ export function AsciiAvatar({
       engine?.stop()
       engineRef.current = null
     }
-  }, [size, reduced, live, intro, palette])
+  }, [size, reduced, live, intro])
 
   useEffect(() => {
     engineRef.current?.setState(state)

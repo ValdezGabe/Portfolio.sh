@@ -99,5 +99,5 @@ A portfolio you talk to: React + TypeScript front end with an animated ASCII por
 Data Structures, Algorithms, Operating Systems, Databases, Computer Architecture, Computer Networks, System Administration, Network Security, Digital Forensics, Parallel Programming, Software Engineering, Web Development, Usability Engineering, Project Management
 
 ## Certifications
-- Earned: CompTIA Security+ (November 30, 2026), CompTIA A+, Microsoft Azure Fundamentals (AZ-900)
+- Earned: CompTIA Security+, CompTIA A+, Microsoft Azure Fundamentals (AZ-900)
 - In progress: Microsoft Azure Administrator (AZ-104), expected February 2027
